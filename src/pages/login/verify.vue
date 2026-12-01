@@ -70,6 +70,7 @@ import { BusinessError } from "@/utils/request";
 import { useLoginFlowStore } from "@/store/login-flow";
 import { useUserStore } from "@/store/user";
 import { enterAfterLogin } from "@/utils/profile-flow";
+import { getWechatLoginCode, wechatLoginFailureMessage } from "@/utils/wechat-login";
 
 const loginFlow = useLoginFlowStore();
 const userStore = useUserStore();
@@ -155,10 +156,16 @@ async function onSubmit() {
 
   submitting.value = true;
   try {
+    const wechatLogin = await getWechatLoginCode();
+    if (!wechatLogin.ok) {
+      uni.showToast({ title: wechatLoginFailureMessage(wechatLogin.reason), icon: "none" });
+      return;
+    }
     const result = await loginWithSms({
       countryCode: loginFlow.countryCode,
       phoneNumber: loginFlow.phoneNumber,
       code: code.value,
+      wechatLoginCode: wechatLogin.code,
       agreedToTerms: true,
     });
     userStore.login(result);

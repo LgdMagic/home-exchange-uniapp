@@ -31,11 +31,15 @@ export interface LoginWithSmsRequest {
   phoneNumber: string;
   code: string;
   agreedToTerms: boolean;
+  /** wx.login 返回的一次性 code，服务端用来换 openid */
+  wechatLoginCode: string;
 }
 
 export interface LoginWithWechatPhoneRequest {
   /** wx.getPhoneNumber 回调中返回的 code */
   code: string;
+  /** wx.login 返回的一次性 code，不是上面的手机号 code */
+  wechatLoginCode: string;
   agreedToTerms: boolean;
 }
 
@@ -84,4 +88,5 @@ export const AUTH_ERROR_MESSAGE: Record<number, string> = {
   20006: "验证码连续输错次数过多，请重新获取",
   20007: "请先阅读并同意《用户协议》和《隐私政策》",
   20008: "微信手机号授权失败，请重试",
+  20009: "微信登录态无效，请重试",
 };

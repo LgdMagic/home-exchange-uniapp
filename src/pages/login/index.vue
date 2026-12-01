@@ -74,6 +74,7 @@ import { BusinessError } from "@/utils/request";
 import { useLoginFlowStore } from "@/store/login-flow";
 import { useUserStore } from "@/store/user";
 import { enterAfterLogin } from "@/utils/profile-flow";
+import { getWechatLoginCode, wechatLoginFailureMessage } from "@/utils/wechat-login";
 
 const agreedToTerms = ref(false);
 const loginFlow = useLoginFlowStore();
@@ -122,18 +123,30 @@ async function onGetPhoneNumber(e: GetPhoneNumberEvent) {
   }
 
   uni.showLoading({ title: "登录中...", mask: true });
+  let toastMessage = "";
   try {
-    const result = await loginWithWechatPhone({ code, agreedToTerms: true });
+    const wechatLogin = await getWechatLoginCode();
+    if (!wechatLogin.ok) {
+      toastMessage = wechatLoginFailureMessage(wechatLogin.reason);
+      return;
+    }
+    const result = await loginWithWechatPhone({
+      code,
+      wechatLoginCode: wechatLogin.code,
+      agreedToTerms: true,
+    });
     userStore.login(result);
     await enterAfterLogin();
   } catch (error) {
-    const message =
+    toastMessage =
       error instanceof BusinessError
         ? (AUTH_ERROR_MESSAGE[error.code] ?? error.message)
         : "登录失败，请稍后再试";
-    uni.showToast({ title: message, icon: "none" });
   } finally {
     uni.hideLoading();
+  }
+  if (toastMessage) {
+    uni.showToast({ title: toastMessage, icon: "none" });
   }
 }
 
